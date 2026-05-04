@@ -1,0 +1,14 @@
+# ESPHome secrets and build artifacts
+esphome/secrets.yaml
+esphome/.esphome/
+esphome/.pioenvs/
+esphome/.piolibdeps/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

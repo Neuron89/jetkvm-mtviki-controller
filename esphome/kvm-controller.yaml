@@ -1,0 +1,132 @@
+esphome:
+  name: kvm-controller
+  friendly_name: KVM Controller
+  comment: ESP32 driving an 8-channel optocoupler module to remote-press buttons on a MT-VIKI 8-port KVM wired desktop selector
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: KVM-Controller-Fallback
+    password: !secret wifi_fallback_password
+
+captive_portal:
+
+# Pulse duration for a simulated button press. The MT-VIKI controller debounces
+# fast presses; 200ms is well past the firmware's debounce window. Bump this if
+# a port occasionally fails to switch.
+substitutions:
+  press_duration: "200ms"
+
+# GPIO output table — only ports 1-5 are wired through the optocoupler today.
+# Ports 6-8 will be added when the second batch of channels is connected; the
+# opto module already has 8 channels available.
+#
+#   Port  ESP32 GPIO  Opto channel  Notes
+#   ----  ----------  ------------  -----
+#   1     GPIO13      IN1           active-high (drive HIGH = simulate press)
+#   2     GPIO14      IN2
+#   3     GPIO16      IN3
+#   4     GPIO17      IN4
+#   5     GPIO18      IN5
+#
+# If your opto module is active-LOW (the IN pin pulled high by default and
+# driven low to trigger the LED), set `inverted: true` on each output below.
+
+output:
+  - platform: gpio
+    pin: GPIO13
+    id: out_port_1
+  - platform: gpio
+    pin: GPIO14
+    id: out_port_2
+  - platform: gpio
+    pin: GPIO16
+    id: out_port_3
+  - platform: gpio
+    pin: GPIO17
+    id: out_port_4
+  - platform: gpio
+    pin: GPIO18
+    id: out_port_5
+
+# Each port is a momentary `button` entity in HA. Pressing it pulses the GPIO
+# high for `press_duration`, which energizes the opto LED and shorts the
+# corresponding KVM remote button line to the remote's common rail.
+button:
+  - platform: template
+    name: KVM Port 1
+    id: btn_kvm_port_1
+    icon: mdi:numeric-1-box
+    on_press:
+      - output.turn_on: out_port_1
+      - delay: ${press_duration}
+      - output.turn_off: out_port_1
+
+  - platform: template
+    name: KVM Port 2
+    id: btn_kvm_port_2
+    icon: mdi:numeric-2-box
+    on_press:
+      - output.turn_on: out_port_2
+      - delay: ${press_duration}
+      - output.turn_off: out_port_2
+
+  - platform: template
+    name: KVM Port 3
+    id: btn_kvm_port_3
+    icon: mdi:numeric-3-box
+    on_press:
+      - output.turn_on: out_port_3
+      - delay: ${press_duration}
+      - output.turn_off: out_port_3
+
+  - platform: template
+    name: KVM Port 4
+    id: btn_kvm_port_4
+    icon: mdi:numeric-4-box
+    on_press:
+      - output.turn_on: out_port_4
+      - delay: ${press_duration}
+      - output.turn_off: out_port_4
+
+  - platform: template
+    name: KVM Port 5
+    id: btn_kvm_port_5
+    icon: mdi:numeric-5-box
+    on_press:
+      - output.turn_on: out_port_5
+      - delay: ${press_duration}
+      - output.turn_off: out_port_5
+
+# Diagnostic sensors — handy when debugging from the HA UI.
+text_sensor:
+  - platform: version
+    name: KVM Controller ESPHome Version
+
+sensor:
+  - platform: uptime
+    name: KVM Controller Uptime
+  - platform: wifi_signal
+    name: KVM Controller WiFi Signal
+    update_interval: 60s
+
+binary_sensor:
+  - platform: status
+    name: KVM Controller Status

@@ -1,0 +1,89 @@
+# Add this view block to a Lovelace dashboard (raw config editor) to get a
+# combined "JetKVM + KVM switch buttons" page. Replace `192.168.X.Y` with your
+# JetKVM's IP/hostname.
+#
+# Requires:
+#   - JetKVM reachable on your LAN
+#   - The ESPHome `kvm-controller` device adopted into HA, exposing
+#     button.kvm_port_1 ... button.kvm_port_5
+
+title: KVM
+path: kvm
+icon: mdi:keyboard-variant
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: JetKVM
+        heading_style: title
+      - type: iframe
+        url: http://192.168.X.Y
+        aspect_ratio: 75%
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Switch port
+        heading_style: subtitle
+      - type: grid
+        columns: 5
+        square: true
+        cards:
+          - type: button
+            entity: button.kvm_port_1
+            name: "1"
+            icon: mdi:numeric-1-box
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.kvm_port_1
+          - type: button
+            entity: button.kvm_port_2
+            name: "2"
+            icon: mdi:numeric-2-box
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.kvm_port_2
+          - type: button
+            entity: button.kvm_port_3
+            name: "3"
+            icon: mdi:numeric-3-box
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.kvm_port_3
+          - type: button
+            entity: button.kvm_port_4
+            name: "4"
+            icon: mdi:numeric-4-box
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.kvm_port_4
+          - type: button
+            entity: button.kvm_port_5
+            name: "5"
+            icon: mdi:numeric-5-box
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.kvm_port_5
+
+      - type: entities
+        title: Controller diagnostics
+        show_header_toggle: false
+        entities:
+          - entity: binary_sensor.kvm_controller_status
+            name: Online
+          - entity: sensor.kvm_controller_wifi_signal
+            name: WiFi signal
+          - entity: sensor.kvm_controller_uptime
+            name: Uptime
