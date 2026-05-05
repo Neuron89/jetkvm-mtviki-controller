@@ -1,45 +1,32 @@
 # Handoff — pushing to GitHub
 
-Local repo is at `/home/hnester/projects/jetkvm-mtviki-controller` with one
-commit on `main`. I couldn't push to GitHub myself because no `gh` CLI is
-installed and no GitHub token was available in the environment.
+Local repo is at `/home/hnester/projects/jetkvm-mtviki-controller` with commits
+on `main`. `gh` CLI is installed at `~/.local/bin/gh` (v2.65.0). Push is blocked
+on GitHub authentication, which needs your interactive browser flow.
 
-## Option A — `gh` CLI (recommended, ~1 min)
-
-```bash
-# Install gh (Debian/Ubuntu — adapt for your distro)
-type -p curl >/dev/null || sudo apt install curl -y
-curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
-  | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
-sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
-  | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
-sudo apt update && sudo apt install gh -y
-
-# Auth + create + push (run from inside the repo)
-cd /home/hnester/projects/jetkvm-mtviki-controller
-gh auth login                           # interactive: github.com → HTTPS → browser
-gh repo create jetkvm-mtviki-controller --public --source=. --remote=origin --push
-```
-
-## Option B — manual (browser + git, ~2 min)
-
-1. Go to https://github.com/new
-2. Repo name: `jetkvm-mtviki-controller`
-3. Public, no README/license/gitignore (we already have those)
-4. Click "Create repository"
-5. Then run:
+## One-liner when you return
 
 ```bash
 cd /home/hnester/projects/jetkvm-mtviki-controller
-git remote add origin https://github.com/<your-username>/jetkvm-mtviki-controller.git
-git branch -M main
-git push -u origin main
+~/.local/bin/gh auth login                                                          # github.com → HTTPS → "Login with a web browser" → paste one-time code
+~/.local/bin/gh repo create jetkvm-mtviki-controller --public --source=. --remote=origin --push
 ```
 
-## Once pushed
+Three prompts, ~30 seconds. The `auth login` step opens a browser with a code
+to paste; the `repo create` step makes the GitHub repo, wires it as `origin`,
+and pushes `main` — all in one command.
 
-This file (`HANDOFF.md`) can be deleted from the repo:
+## Optional: put `gh` on your PATH permanently
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+```
+
+Then restart your shell and you can drop the `~/.local/bin/` prefix.
+
+## After it's pushed
+
+Delete this file:
 
 ```bash
 git rm HANDOFF.md && git commit -m "Remove handoff notes" && git push
