@@ -2,7 +2,7 @@
 
 ## Hardware
 
-- **MT-VIKI 8-port rackmount KVM** (VGA, 8x1) — rack unit lives in the server room
+- **MT-VIKI 8-port rackmount KVM** (VGA, 8x1) — rack unit
 - **MT-VIKI wired desktop selector** — 8-button puck on a multi-conductor cable; we tap the buttons here
 - **ESP32-WROOM-32** dev board
 - **8-channel PC817 optocoupler isolation module** — only 5 channels used today; 6-8 reserved
@@ -90,7 +90,7 @@ HA Developer Tools and press `button.kvm_port_1`. With a multimeter on the per-
 port line and common rail of P1:
 
 - **Active-HIGH module (default in YAML):** line should drop from 4.7 V → ~0 V
-  for ~200ms then return to 4.7 V. ✓
+  for ~200ms then return to 4.7 V.
 - **Active-LOW module:** line stays at 4.7 V (LED never lights). Edit
   `kvm-controller.yaml` to add `inverted: true` under each `output:` entry,
   re-flash.

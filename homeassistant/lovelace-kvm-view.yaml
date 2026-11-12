@@ -1,5 +1,5 @@
 # Add this view block to a Lovelace dashboard (raw config editor) to get a
-# combined "JetKVM + KVM switch buttons" page. Replace `192.168.X.Y` with your
+# combined "JetKVM + KVM switch buttons" page. Replace `JETKVM_HOST` with your
 # JetKVM's IP/hostname.
 #
 # Requires:
@@ -19,7 +19,7 @@ sections:
         heading: JetKVM
         heading_style: title
       - type: iframe
-        url: http://192.168.X.Y
+        url: http://JETKVM_HOST
         aspect_ratio: 75%
 
   - type: grid
